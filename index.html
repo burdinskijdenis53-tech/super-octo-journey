@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#120e0a">
+<title>🌾 Путь к богатству</title>
+<style>
+:root{
+  --bg:#120e0a; --panel:#1e1712; --panel2:#271e17; --line:#3d2f22;
+  --gold:#d9a94b; --text:#e8dcc8; --muted:#9a8b74;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{
+  font-family:Georgia,'Times New Roman',serif;
+  background:radial-gradient(circle at 50% -20%,#2a2018 0%,#120e0a 60%);
+  color:var(--text);min-height:100vh;padding:14px;padding-bottom:70px;
+  font-size:15px;
+}
+h1,h2,h3{margin:0 0 8px}
+.screen{display:none;max-width:1200px;margin:0 auto}
+.screen.active{display:block}
+
+/* ===== СТАРТ ===== */
+.title{text-align:center;margin:24px 0 6px;font-size:clamp(24px,6vw,34px);color:var(--gold);letter-spacing:1px;text-shadow:0 2px 10px rgba(217,169,75,.3)}
+.subtitle{text-align:center;color:var(--muted);margin-bottom:20px;font-style:italic;font-size:clamp(13px,3.5vw,15px)}
+.download-bar{text-align:center;margin:0 0 22px}
+.dl-btn{
+  background:#271e17;color:var(--gold);border:1px solid #3d2f22;
+  padding:11px 26px;border-radius:11px;cursor:pointer;
+  font-family:inherit;font-size:15px;transition:.2s;touch-action:manipulation;
+}
+.dl-btn:hover,.dl-btn:active{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 8px 24px -10px var(--gold)}
+.dl-hint{color:var(--muted);font-size:12.5px;margin-top:8px;font-style:italic}
+
+.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.class-card{
+  position:relative;border-radius:16px;padding:16px;cursor:pointer;
+  background:var(--panel2);border:1px solid var(--line);
+  transition:.22s;overflow:hidden;touch-action:manipulation;
+}
+.class-card::before{
+  content:'';position:absolute;inset:0;opacity:.16;
+  background:var(--grad);transition:.22s;
+}
+.class-card:hover,.class-card:active{transform:translateY(-4px);border-color:var(--c2);
+  box-shadow:0 0 0 1px var(--c2),0 12px 30px -12px var(--c2)}
+.class-card:hover::before,.class-card:active::before{opacity:.32}
+.class-card .emoji{font-size:42px;line-height:1;position:relative;filter:drop-shadow(0 0 8px var(--c2))}
+.class-card .cname{font-size:20px;margin:10px 0 4px;color:var(--c2);position:relative;font-weight:bold}
+.class-card .cdesc{font-size:13px;color:var(--muted);position:relative;line-height:1.45}
+.class-card .cbonus{font-size:11.5px;margin-top:8px;color:var(--c2);position:relative;opacity:.9}
+
+/* ===== HUD ===== */
+.hud{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:9px 12px;margin-bottom:10px;
+}
+.hud .chip{display:flex;align-items:center;gap:5px;font-size:14px}
+.hud .day{margin-left:auto;color:var(--gold);font-size:15px;font-weight:bold}
+.bar{width:80px;height:8px;background:#0c0906;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar > i{display:block;height:100%;transition:.3s}
+.bar.hp > i{background:linear-gradient(90deg,#7a1e1e,#e05555)}
+.bar.mp > i{background:linear-gradient(90deg,#1e3a7a,#5c8ef7)}
+.ap-pips{display:flex;gap:3px}
+.ap-pips i{width:11px;height:11px;border-radius:50%;background:#0c0906;border:1px solid var(--line)}
+.ap-pips i.on{background:var(--gold);box-shadow:0 0 8px -2px var(--gold)}
+
+/* ===== СЕТКА ===== */
+.grid{display:grid;grid-template-columns:260px 1fr 300px;gap:12px;align-items:start}
+@media(max-width:960px){
+  .grid{grid-template-columns:1fr;gap:10px}
+  body{padding:10px;padding-bottom:70px;font-size:14px}
+  .hud{padding:8px 10px}
+  .hud .chip{font-size:13px}
+  .hud .day{font-size:13.5px}
+  .bar{width:60px}
+}
+@media(max-width:480px){
+  .hud{gap:6px}
+  .hud .chip{font-size:12px}
+  .bar{width:50px;height:7px}
+  .ap-pips i{width:10px;height:10px}
+}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px}
+.panel h3{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+
+/* ===== КНОПКИ ===== */
+.btn{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  background:var(--panel2);color:var(--text);border:1px solid var(--line);
+  border-radius:10px;padding:11px 12px;margin-bottom:7px;cursor:pointer;
+  font-family:inherit;font-size:14.5px;transition:.15s;touch-action:manipulation;
+  min-height:44px;
+}
+.btn:hover:not(:disabled),.btn:active:not(:disabled){border-color:var(--gold);background:#2f2418;transform:translateX(2px)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn .cost{margin-left:auto;color:var(--gold);font-size:13px;flex-shrink:0}
+.btn.danger:hover:not(:disabled){border-color:#e05555}
+@media(max-width:480px){
+  .btn{padding:12px;font-size:14px;min-height:48px}
+}
+
+/* ===== ЖУРНАЛ ===== */
+#log{height:380px;overflow-y:auto;padding-right:6px;font-size:14px;line-height:1.55;-webkit-overflow-scrolling:touch}
+@media(max-width:960px){#log{height:300px}}
+#log .line{
+  padding:6px 10px;margin-bottom:6px;border-left:3px solid var(--line);
+  background:#180f0a;border-radius:0 8px 8px 0;animation:fade .35s ease;
+}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#log::-webkit-scrollbar{width:6px}
+#log::-webkit-scrollbar-thumb{background:#3d2f22;border-radius:4px}
+
+/* ===== NPC ===== */
+.npc{
+  display:flex;gap:10px;align-items:center;padding:9px;margin-bottom:7px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;
+  cursor:pointer;transition:.2s;touch-action:manipulation;
+}
+.npc:hover,.npc:active{border-color:var(--c2);box-shadow:0 0 0 1px var(--c2),0 0 20px -8px var(--c2);transform:translateY(-2px)}
+.npc .ava{
+  width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;
+  font-size:22px;background:radial-gradient(circle at 30% 30%,var(--c2),var(--c1));
+  box-shadow:inset 0 0 16px rgba(0,0,0,.55),0 0 14px -3px var(--c2);
+  position:relative;
+}
+.npc .ava::after{
+  content:'';position:absolute;inset:-2px;border-radius:50%;
+  border:1px solid var(--c2);opacity:.5;
+  box-shadow:0 0 10px var(--c2);pointer-events:none;
+}
+.npc .info{min-width:0;flex:1}
+.npc .nname{font-size:14.5px;color:var(--c2);font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npc .nrole{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== ИНВЕНТАРЬ ===== */
+.inv{display:flex;flex-wrap:wrap;gap:5px}
+.inv .item{
+  display:flex;align-items:center;gap:4px;font-size:12.5px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+  padding:5px 8px;cursor:default;min-height:32px;
+}
+.inv .item.usable{cursor:pointer;touch-action:manipulation}
+.inv .item.usable:hover,.inv .item.usable:active{border-color:var(--gold)}
+.inv .item b{color:var(--gold);font-weight:400}
+
+/* ===== МОДАЛКА ===== */
+.overlay{
+  position:fixed;inset:0;background:rgba(6,4,2,.85);backdrop-filter:blur(3px);
+  display:none;place-items:center;padding:14px;z-index:50;
+}
+.overlay.on{display:grid}
+.modal{
+  max-width:560px;width:100%;max-height:88vh;overflow-y:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:18px;box-shadow:0 24px 60px -20px #000;
+  animation:fade .25s ease;-webkit-overflow-scrolling:touch;
+}
+.modal .mtitle{font-size:20px;color:var(--gold);margin-bottom:10px;font-weight:bold}
+.modal .mtext{font-size:14.5px;line-height:1.6;color:var(--text);margin-bottom:14px;white-space:pre-wrap}
+.modal .mopts .btn{margin-bottom:8px}
+.shop-row{
+  display:flex;align-items:center;gap:8px;padding:9px 10px;margin-bottom:6px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+}
+.shop-row .nm{flex:1;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shop-row .pr{color:var(--gold);font-size:13.5px;flex-shrink:0}
+.shop-row button{
+  font-family:inherit;font-size:12.5px;padding:8px 12px;border-radius:8px;cursor:pointer;
+  background:#33261a;color:var(--text);border:1px solid var(--line);transition:.15s;
+  touch-action:manipulation;min-height:36px;flex-shrink:0;
+}
+.shop-row button:hover:not(:disabled),.shop-row button:active:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.shop-row button:disabled{opacity:.3;cursor:not-allowed}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{
+  flex:1;font-family:inherit;font-size:13.5px;padding:9px;border-radius:9px;cursor:pointer;
+  background:var(--panel2);color:var(--muted);border:1px solid var(--line);touch-action:manipulation;
+  min-height:40px;
+}
+.tabs button.on{color:var(--gold);border-color:var(--gold)}
+
+/* ===== ТОСТ ===== */
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+  background:#271e17;color:var(--gold);border:1px solid var(--gold);
+  padding:12px 22px;border-radius:12px;font-family:Georgia,serif;
+  font-size:14.5px;z-index:999;box-shadow:0 10px 30px -8px #000;
+  animation:fade .3s ease;max-width:90vw;text-align:center;
+}
+
+/* ===== ПРОДОЛЖИТЬ ===== */
+.continue-panel{
+  background:linear-gradient(135deg,#2a2018,#1e1712);
+  border:1px solid var(--gold);border-radius:14px;padding:16px;
+  margin:0 0 20px;text-align:center;
+}
+.continue-panel p{margin:0 0 12px;color:var(--text)}
+.continue-panel .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.continue-panel button{
+  font-family:inherit;font-size:14px;padding:10px 20px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);touch-action:manipulation;
+  min-height:42px;
+}
+.continue-panel button.primary{background:var(--gold);color:#120e0a;border-color:var(--gold);font-weight:bold}
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН СТАРТА -->
+<div id="screen-start" class="screen active">
+  <h1 class="title">🌾 Путь к богатству</h1>
+  <p class="subtitle">Текстовая RPG. Начни с нуля — стань хозяином.</p>
+
+  <div class="download-bar">
+    <button class="dl-btn" onclick="downloadGame()">⬇️ Скачать игру на устройство</button>
+    <div class="dl-hint">Сохранит <b>wealth-path.html</b> — один файл, работает офлайн</div>
+  </div>
+
+  <div id="continueSlot"></div>
+
+  <div class="classes" id="classList"></div>
+</div>
+
+<!-- ИГРОВОЙ ЭКРАН -->
+<div id="screen-game" class="screen">
+  <div class="hud" id="hud"></div>
+  <div class="grid">
+    <div class="panel">
+      <h3>Действия</h3>
+      <div id="actions"></div>
+    </div>
+    <div class="panel">
+      <h3>Журнал</h3>
+      <div id="log"></div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:10px">
+        <h3>Окрестности</h3>
+        <div id="npcs"></div>
+      </div>
+      <div class="panel">
+        <h3>Инвентарь</h3>
+        <div class="inv" id="inv"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+
+<script>
+/* =========================================================
+   СКАЧИВАНИЕ — фиксируем чистый HTML до любых изменений
+   ========================================================= */
+const SELF_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+/* =========================================================
+   ЗВУК — Web Audio API (без файлов)
+   ========================================================= */
+let AC = null;
+function ac(){ if(!AC) try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} return AC; }
+function beep(freq=440, dur=0.08, type='sine', vol=0.06){
+  const a = ac(); if(!a) return;
+  try{
+    const o = a.createOscillator(), g = a.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.value=vol; o.connect(g); g.connect(a.destination);
+    o.start(); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime+dur);
+    o.stop(a.currentTime+dur);
+  }catch(e){}
+}
+const SFX = {
+  click:   ()=>beep(480,0.06,'square',0.04),
+  buy:     ()=>{beep(660,0.07,'sine',0.06);setTimeout(()=>beep(880,0.09,'sine',0.05),70);},
+  sell:    ()=>{beep(880,0.06,'sine',0.05);setTimeout(()=>beep(660,0.08,'sine',0.05),60);},
+  hit:     ()=>beep(180,0.12,'sawtooth',0.06),
+  hurt:    ()=>beep(120,0.15,'sawtooth',0.07),
+  win:     ()=>{beep(523,0.1,'sine',0.07);setTimeout(()=>beep(659,0.1,'sine',0.07),100);setTimeout(()=>beep(784,0.15,'sine',0.07),200);},
+  sleep:   ()=>{beep(392,0.15,'sine',0.05);setTimeout(()=>beep(330,0.25,'sine',0.05),150);},
+  levelup: ()=>{beep(523,0.08,'square',0.06);setTimeout(()=>beep(659,0.08,'square',0.06),80);setTimeout(()=>beep(988,0.15,'square',0.06),160);}
+};
+
+/* =========================================================
+   ДАННЫЕ
+   ========================================================= */
+const ITEMS = {
+  hoe:        {n:'Тяпка',              e:'⛏️', p:0,  s:1,  t:'tool'},
+  axe:        {n:'Топор дровосека',    e:'🪓', p:18, s:8,  t:'weapon', dmg:3},
+  sickle:     {n:'Боевой серп',        e:'⚔️', p:15, s:6,  t:'weapon', dmg:2},
+  sword:      {n:'Ржавый меч',         e:'🗡️', p:14, s:6,  t:'weapon', dmg:3},
+  dagger:     {n:'Кинжал',             e:'🔪', p:14, s:6,  t:'weapon', dmg:2},
+  staff:      {n:'Деревянный посох',   e:'🪄', p:12, s:5,  t:'weapon', dmg:1},
+  hammer:     {n:'Молот',              e:'🔨', p:20, s:8,  t:'weapon', dmg:3},
+  torch:      {n:'Факел',              e:'🔥', p:5,  s:2,  t:'tool'},
+  tent:       {n:'Палатка',            e:'⛺', p:10, s:4,  t:'tool'},
+  leather:    {n:'Кожаный фартук',     e:'🥋', p:15, s:6,  t:'armor', hp:2},
+  potion_hp:  {n:'Зелье лечения',      e:'🧪', p:10, s:4,  t:'use', hp:10},
+  potion_mp:  {n:'Зелье маны',         e:'💙', p:12, s:5,  t:'use', mp:10},
+  seed_wheat: {n:'Семя пшеницы',       e:'🌱', p:3,  s:1,  t:'seed', crop:'wheat'},
+  seed_carrot:{n:'Семя моркови',       e:'🥕', p:4,  s:1,  t:'seed', crop:'carrot'},
+  seed_pumpkin:{n:'Семя тыквы',        e:'🎃', p:6,  s:2,  t:'seed', crop:'pumpkin'},
+  wheat:      {n:'Сноп пшеницы',       e:'🌾', p:5,  s:5,  t:'goods'},
+  carrot:     {n:'Морковь',            e:'🥕', p:4,  s:4,  t:'goods'},
+  pumpkin:    {n:'Тыква',              e:'🎃', p:8,  s:8,  t:'goods'},
+  mushroom:   {n:'Гриб',               e:'🍄', p:2,  s:2,  t:'goods'},
+  herb:       {n:'Травы',              e:'🌿', p:5,  s:5,  t:'goods'},
+  egg:        {n:'Яйцо',               e:'🥚', p:1,  s:1,  t:'goods'},
+  bread:      {n:'Каравай',            e:'🍞', p:3,  s:2,  t:'goods'},
+  meat:       {n:'Вяленое мясо',       e:'🥩', p:6,  s:3,  t:'goods'},
+  lockpick:   {n:'Отмычка',            e:'🔗', p:6,  s:2,  t:'tool'},
+  mortar:     {n:'Ступка',             e:'🥣', p:8,  s:3,  t:'tool'},
+  flask:      {n:'Пустая склянка',     e:'⚗️', p:3,  s:1,  t:'tool'},
+  amulet_old: {n:'Оберег Ольда',       e:'🪨', p:0, s:0, t:'quest'},
+  fang:       {n:'Клык волколака',     e:'🦷', p:0, s:10,t:'quest'},
+  amulet_wolf:{n:'Волчий оберег',      e:'🐺', p:0, s:0, t:'quest'},
+  rune_hammer:{n:'Каменотёсский молот',e:'🔨', p:0, s:0, t:'quest'},
+  silver:     {n:'Серебряная руда',    e:'💎', p:0, s:20,t:'quest'},
+  key_old:    {n:'Ключ Ольда',         e:'🔑', p:0, s:0, t:'quest'},
+  scroll:     {n:'Пергамент Ольда',    e:'📜', p:0, s:0, t:'quest'},
+};
+
+const CLASSES = {
+  farmer:{name:'Фермер', emoji:'🌾', g:['#1e4620','#7cb342'], c2:'#7cb342',
+    desc:'Земля — твоя сила. Урожай богаче, семена дешевле.',
+    bonus:'+50% урожай · скидка на семена',
+    gold:50, hp:20, mp:0, inv:{hoe:1, seed_wheat:3}},
+  mage:{name:'Маг', emoji:'🔮', g:['#2a1147','#8e5cf7'], c2:'#8e5cf7',
+    desc:'Мана — твоё всё. Заклинания сильнее, свитки дешевле.',
+    bonus:'+30 MP · зелья маны дешевле',
+    gold:40, hp:15, mp:30, inv:{staff:1, potion_mp:1, torch:1}},
+  knight:{name:'Рыцарь', emoji:'⚔️', g:['#132a45','#5b8fc9'], c2:'#5b8fc9',
+    desc:'Сталь и честь. Урон в бою выше, броня крепче.',
+    bonus:'+2 урона · +10 HP',
+    gold:60, hp:30, mp:0, inv:{sword:1, leather:1}},
+  rogue:{name:'Разбойник', emoji:'🗡️', g:['#3d0f0f','#c0392b'], c2:'#c0392b',
+    desc:'Тишина и удача. Кражи и находки удачливее.',
+    bonus:'+удача в находках',
+    gold:45, hp:18, mp:0, inv:{dagger:1, lockpick:2}},
+  alchemist:{name:'Алхимик', emoji:'🧪', g:['#0b3d3a','#20c997'], c2:'#20c997',
+    desc:'Зелья дешевле варить, дороже продавать.',
+    bonus:'−цена зелий · +цена продажи',
+    gold:35, hp:18, mp:10, inv:{mortar:1, flask:2, herb:2}},
+};
+
+const SHOPS = {
+  weapons:{name:'Оружейная', e:'⚔️', items:['axe','sickle','staff','dagger','hammer','torch']},
+  seeds:  {name:'Семена',    e:'🌱', items:['seed_wheat','seed_carrot','seed_pumpkin']},
+  magic:  {name:'Магия',     e:'🔮', items:['potion_mp','potion_hp']},
+  armor:  {name:'Броня',     e:'🛡️', items:['leather']},
+  misc:   {name:'Разное',    e:'🧪', items:['potion_hp','bread','meat','tent','torch','flask']},
+};
+
+const NPCS = [
+  {id:'bran',  name:'Бран',          role:'Сосед-фермер',  e:'🧑‍🌾', c1:'#4e342e', c2:'#bcaaa4',
+   line:'Крепкий мужик с руками-лопатами. Работа найдётся всегда.'},
+  {id:'thorn', name:'Рыжий Торн',    role:'Охотник',       e:'🏹',    c1:'#8a3d0f', c2:'#ffb74d',
+   line:'Шрам через бровь. Волколака не боится, денег не имеет.'},
+  {id:'sven',  name:'Свен',          role:'Мельник',       e:'👴',    c1:'#7a6410', c2:'#ffe082',
+   line:'Худой старик в мучной пыли. Честная доля за помол.'},
+  {id:'dag',   name:'Даг',           role:'Кузнец',        e:'🧔',    c1:'#5c1a1a', c2:'#ff8a65',
+   line:'Широкоплечий, обожжённые руки. Молот не продаст — не для кузнеца.'},
+  {id:'garm',  name:'Староста Гарм', role:'Власть',        e:'🧑‍💼',  c1:'#6d5200', c2:'#ffd54f',
+   line:'Толстый, жуёт яблоко. Земля, грамоты, слухи — всё через него.'},
+  {id:'mirta', name:'Мирта',         role:'Ведьма',        e:'🧙‍♀️',  c1:'#31103f', c2:'#b39ddb',
+   line:'Живёт за околицей. Травы, камни, заговоры. Усталые глаза.'},
+  {id:'worm',  name:'Каменный червь',role:'Страж каменоломни', e:'🪱', c1:'#333333', c2:'#9e9e9e',
+   line:'Шесть глаз, каменная шкура. Берёт хлеб. Помнит дружбу.'},
+];
+
+/* =========================================================
+   СОСТОЯНИЕ
+   ========================================================= */
+let S = null;
+const MAX_AP = 3, GROW_DAYS = 3;
+const SAVE_KEY = 'wealth_path_save_v1';
+
+function newGame(clsId){
+  const c = CLASSES[clsId];
+  S = {
+    cls: clsId, day:1, ap:MAX_AP,
+    gold:c.gold, hp:c.hp, maxHp:c.hp, mp:c.mp, maxMp:c.mp,
+    inv:{...c.inv},
+    soil:[], ownedLand:false, rentUntil:0,
+    f:{wolf:false, quarry:false, spring:false, metMirta:false, trained:false,
+       hut:false, land:false, house:false, shop:false, spoke:{}},
+  };
+  document.getElementById('screen-start').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+  log('🌅 День 1. Деревня Зелёный Лог.','var(--gold)');
+  log(`Ты — <b style="color:${c.c2}">${c.name}</b>. В кармане ${c.gold} золота. Всё начинается с нуля.`);
+  saveAuto();
+  renderAll();
+  SFX.levelup();
+}
+
+/* =========================================================
+   УТИЛИТЫ
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const item = id => ITEMS[id] || {n:id, e:'❔', p:0, s:0};
+
+function add(id,n=1){ S.inv[id]=(S.inv[id]||0)+n; }
+function has(id,n=1){ return (S.inv[id]||0)>=n; }
+function take(id,n=1){
+  if(!has(id,n)) return false;
+  S.inv[id]-=n; if(S.inv[id]<=0) delete S.inv[id]; return true;
+}
+function gold(n){ S.gold += n; if(S.gold<0) S.gold=0; }
+function hp(n){ S.hp = Math.max(0,Math.min(S.maxHp,S.hp+n)); }
+function mp(n){ S.mp = Math.max(0,Math.min(S.maxMp,S.mp+n)); }
+function rnd(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function useAP(n=1){
+  if(S.ap < n){ log('⏳ Силы кончились. Пора спать.','#c0392b'); return false; }
+  S.ap -= n; return true;
+}
+function log(text,color){
+  const el=$('log'); if(!el) return;
+  const d=document.createElement('div');
+  d.className='line'; if(color) d.style.borderLeftColor=color;
+  d.innerHTML=text; el.appendChild(d); el.scrollTop=el.scrollHeight;
+}
+
+function toast(text){
+  const t = document.createElement('div');
+  t.className='toast';
+  t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='.5s';
+    setTimeout(()=>t.remove(), 500); }, 2200);
+}
+
+/* =========================================================
+   АВТОСОХРАНЕНИЕ
+   ========================================================= */
+function saveAuto(){
+  if(!S) return;
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){}
+}
+function loadAuto(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function hasSave(){ return !!localStorage.getItem(SAVE_KEY); }
+
+/* =========================================================
+   СКАЧИВАНИЕ
+   ========================================================= */
+function downloadGame(){
+  try{
+    const blob = new Blob([SELF_HTML], {type:'text/html;charset=utf-8'});
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'wealth-path.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+    toast('💾 Игра скачана: wealth-path.html');
+    SFX.buy();
+  }catch(e){
+    alert('Не удалось скачать: ' + e.message);
+  }
+}
+
+/* =========================================================
+   МОДАЛКИ
+   ========================================================= */
+function closeModal(){ $('overlay').classList.remove('on'); }
+
+function dialog(title, text, opts, accent){
+  const m=$('modal');
+  m.innerHTML = `<div class="mtitle" style="color:${accent||'var(--gold)'}">${title}</div>
+                 <div class="mtext">${text}</div><div class="mopts"></div>`;
+  const box = m.querySelector('.mopts');
+  (opts||[{t:'Закрыть',a:closeModal}]).forEach(o=>{
+    const b=document.createElement('button');
+    b.className='btn'; b.innerHTML=o.t+(o.cost?`<span class="cost">${o.cost}</span>`:'');
+    if(o.dis) b.disabled=true;
+    b.onclick=()=>{ SFX.click(); closeModal(); saveAuto(); (o.a||(()=>{}))(); renderAll(); saveAuto(); };
+    box.appendChild(b);
+  });
+  $('overlay').classList.add('on');
+}
+
+/* =========================================================
+   РЕНДЕР
+   ========================================================= */
+function renderAll(){ if(!S) return; renderHUD(); renderActions(); renderNPCs(); renderInv(); saveAuto(); }
+
+function renderHUD(){
+  const c = CLASSES[S.cls];
+  const hpPct = Math.round(S.hp/S.maxHp*100);
+  const mpPct = S.maxMp ? Math.round(S.mp/S.maxMp*100) : 0;
+  $('hud').innerHTML = `
+    <div class="chip" style="color:${c.c2}">${c.emoji} ${c.name}</div>
+    <div class="chip">💰 <b style="color:var(--gold)">${S.gold}</b></div>
+    <div class="chip">❤️ <div class="bar hp"><i style="width:${hpPct}%"></i></div> ${S.hp}/${S.maxHp}</div>
+    ${S.maxMp?`<div class="chip">💙 <div class="bar mp"><i style="width:${mpPct}%"></i></div> ${S.mp}/${S.maxMp}</div>`:''}
+    <div class="chip">⚡ <div class="ap-pips">${
+      Array.from({length:MAX_AP},(_,i)=>`<i class="${i<S.ap?'on':''}"></i>`).join('')
+    }</div></div>
+    <div class="day">📅 День ${S.day}</div>`;
+}
+
+function renderActions(){
+  const a = $('actions'); a.innerHTML='';
+  const btn=(label,cost,fn,dis,cls)=>{
+    const b=document.createElement('button');
+    b.className='btn'+(cls?' '+cls:'');
+    b.innerHTML=label+(cost?`<span class="cost">${cost}</span>`:'');
+    b.disabled=!!dis;
+    b.onclick=()=>{ SFX.click(); fn(); saveAuto(); };
+    a.appendChild(b);
+  };
+
+  btn('💪 Работать у Брана','+8 з · 1⚡',()=>actWork(), S.ap<1);
+  btn('💪 Двойная смена','+16 з · −3❤️',()=>actDouble(), S.ap<1);
+  btn('🌲 Лес — поиск','1⚡',()=>actForest(), S.ap<1);
+  btn('🌱 Грядка','',()=>actFarm(), false);
+  btn('🏪 Лавки','',()=>openShops(), false);
+  btn('🏞 Недвижимость','',()=>openProperty(), false);
+  btn('🗺 Приключения','',()=>openQuests(), false);
+  btn('🛏 Спать (новый день)','',()=>actSleep(), false, 'danger');
+  btn('⬇️ Скачать игру','',downloadGame, false);
+  btn('↺ Новая игра','',()=>{
+    if(confirm('Начать заново? Текущий прогресс будет удалён.')){
+      localStorage.removeItem(SAVE_KEY); location.reload();
+    }
+  }, false);
+}
+
+function renderNPCs(){
+  const box=$('npcs'); box.innerHTML='';
+  NPCS.forEach(n=>{
+    const d=document.createElement('div');
+    d.className='npc';
+    d.style.setProperty('--c1',n.c1); d.style.setProperty('--c2',n.c2);
+    d.innerHTML = `<div class="ava">${n.e}</div>
+      <div class="info"><div class="nname">${n.name}</div>
+      <div class="nrole">${n.role}</div></div>`;
+    d.onclick=()=>{ SFX.click(); talk(n.id); };
+    box.appendChild(d);
+  });
+}
+
+function renderInv(){
+  const box=$('inv'); box.innerHTML='';
+  const keys=Object.keys(S.inv);
+  if(!keys.length){ box.innerHTML='<span style="color:var(--muted);font-size:13px">Пусто</span>'; return; }
+  keys.sort((x,y)=>item(x).n.localeCompare(item(y).n));
+  keys.forEach(id=>{
+    const it=item(id); const cnt=S.inv[id];
+    const d=document.createElement('div');
+    d.className='item'+(it.t==='use'?' usable':'');
+    d.title=it.n;
+    d.innerHTML=`${it.e} <b>×${cnt}</b>`;
+    if(it.t==='use') d.onclick=()=>useItem(id);
+    box.appendChild(d);
+  });
+}
+
+/* =========================================================
+   ДЕЙСТВИЯ
+   ========================================================= */
+function actWork(){
+  if(!useAP()) return;
+  const bonus = S.cls==='farmer'?2:0;
+  gold(8+bonus); S.f.spoke.bran=true;
+  log(`💪 День на поле Брана. Спина гудит, но +<b>${8+bonus}</b> золота в кармане.`,'#bcaaa4');
+  SFX.buy();
+  renderAll();
+}
+
+function actDouble(){
+  if(!useAP()) return;
+  gold(16); hp(-3);
+  log('💪 Двойная смена. Бран хмыкает: «Ты либо очень хочешь, либо очень боишься». <b>+16 з</b>, <b>−3 ❤️</b>.','#bcaaa4');
+  SFX.buy();
+  renderAll();
+}
+
+function actForest(){
+  if(!useAP()) return;
+  const luck = S.cls==='rogue'?2:0;
+  const r = rnd(1,10)+luck;
+  if(r<=3){
+    add('mushroom',rnd(1,3));
+    log('🌲 Лес. Тихо. Нашёл пару грибов.','#7cb342');
+  } else if(r<=6){
+    add('mushroom',rnd(1,3)); add('herb',1);
+    log('🌲 Лес. Грибы и пучок целебных трав.','#7cb342');
+  } else if(r<=8){
+    add('herb',rnd(1,2)); add('egg',rnd(1,2));
+    log('🌲 Лес. Травы и гнездо с яйцами.','#7cb342');
+  } else if(r<=9){
+    const g=rnd(3,8); gold(g); add('mushroom',1);
+    log(`🌲 Лес. В старом пне — <b>${g} золота</b> и гриб.`,'#7cb342');
+  } else {
+    add('silver',1);
+    log('🌲 Лес. Под корягой блеснуло — <b>кусок серебряной руды</b>!','#d9a94b');
+  }
+  SFX.click();
+  renderAll();
+}
+
+function actFarm(){
+  if(S.soil.length===0){
+    dialog('Грядки','У тебя нет грядок. Арендуй (6 з. на 3 дня) или купи хижину Ольда — при ней три своих грядки.',[
+      {t:'Арендовать грядки (6 з.)', cost:'6 з', a:rentPlots, dis:S.gold<6},
+      {t:'Закрыть', a:closeModal}
+    ]);
+    return;
+  }
+  const mature = S.soil.filter(p=>p.crop && S.day-p.planted >= GROW_DAYS);
+  const empty  = S.soil.filter(p=>!p.crop);
+  const opts = [];
+  if(mature.length) opts.push({t:`🌾 Собрать урожай (${mature.length})`, a:harvest});
+  if(empty.length)  opts.push({t:`🌱 Посадить (${empty.length} лунок)`, a:plantDialog});
+  opts.push({t:'Закрыть', a:closeModal});
+  dialog('Грядки', `Лунок: <b>${S.soil.length}</b>. Зреет: <b>${S.soil.filter(p=>p.crop).length}</b>. Свободно: <b>${empty.length}</b>.`, opts, '#7cb342');
+}
+
+function rentPlots(){
+  if(S.gold<6){ log('Не хватает золота.','#c0392b'); return; }
+  gold(-6); S.soil=Array.from({length:3},()=>({crop:null,planted:0}));
+  S.rentUntil=S.day+3;
+  log('🌱 Арендовал три грядки на 3 дня. Земля жирная, чёрная — хорошая.','#7cb342');
+  SFX.buy();
+  renderAll();
+}
+
+function plantDialog(){
+  const free = S.soil.filter(p=>!p.crop).length;
+  const seeds = Object.keys(S.inv).filter(k=>item(k).t==='seed');
+  if(!seeds.length){
+    dialog('Семена','Нет семян. Купи в лавке «Семена».',[{t:'Понятно',a:closeModal}]);
+    return;
+  }
+  const opts = seeds.map(s=>({
+    t:`${item(s).e} ${item(s).n} — у тебя ${S.inv[s]}`,
+    a:()=>{
+      let n=0;
+      for(const p of S.soil){
+        if(p.crop) continue;
+        if(!take(s)) break;
+        p.crop=item(s).crop; p.planted=S.day; n++;
+        if(n>=free) break;
+      }
+      log(`🌱 Посадил ${n} лунок. Урожай через ${GROW_DAYS} дня.`,'#7cb342');
+      SFX.buy();
+      renderAll();
+    }
+  }));
+  opts.push({t:'Отмена',a:closeModal});
+  dialog('Что сажаем?',`Свободных лунок: <b>${free}</b>`,opts,'#7cb342');
+}
+
+function harvest(){
+  let total=0;
+  S.soil.forEach(p=>{
+    if(p.crop && S.day-p.planted>=GROW_DAYS){
+      let n=1;
+      if(S.cls==='farmer') n=2;
+      add(p.crop,n); total+=n;
+      p.crop=null; p.planted=0;
+    }
+  });
+  log(`🌾 Урожай собран: <b>${total}</b> ед.`,'#7cb342');
+  SFX.win();
+  renderAll();
+}
+
+function actSleep(){
+  S.day++; S.ap=MAX_AP;
+  hp(3);
+  if(S.cls==='mage') mp(5);
+  if(S.soil.length && !S.ownedLand && S.rentUntil && S.day>S.rentUntil){
+    S.soil=[]; S.rentUntil=0;
+    log('🏞 Аренда грядок истекла. Земля снова чужая.','#9a8b74');
+  }
+  if(S.f.shop){ gold(5); log('🏪 Лавка приносит <b>+5 золота</b> дохода.','var(--gold)'); }
+  log(`🌙 Наступил день <b>${S.day}</b>. Ты отдохнул, силы вернулись.`,'var(--gold)');
+  SFX.sleep();
+  renderAll();
+}
+
+function useItem(id){
+  const it=item(id);
+  if(it.t!=='use') return;
+  if(it.hp){ hp(it.hp); log(`${it.e} Выпил ${it.n}. <b>+${it.hp} ❤️</b>`,'#e05555'); }
+  if(it.mp){ mp(it.mp); log(`${it.e} Выпил ${it.n}. <b>+${it.mp} 💙</b>`,'#5c8ef7'); }
+  take(id);
+  SFX.buy();
+  renderAll();
+}
+
+/* =========================================================
+   МАГАЗИНЫ
+   ========================================================= */
+function openShops(){
+  const m=$('modal');
+  m.innerHTML=`<div class="mtitle">🏪 Лавки Зелёного Лога</div><div class="mopts"></div>`;
+  const box=m.querySelector('.mopts');
+  Object.entries(SHOPS).forEach(([k,sh])=>{
+    const b=document.createElement('button');
+    b.className='btn'; b.innerHTML=`${sh.e} ${sh.name}`;
+    b.onclick=()=>{ SFX.click(); openShop(k); };
+    box.appendChild(b);
+  });
+  const c=document.createElement('button'); c.className='btn'; c.textContent='Закрыть';
+  c.onclick=closeModal; box.appendChild(c);
+  $('overlay').classList.add('on');
+}
+
+function priceOf(id, mode){
+  const it=item(id);
+  let p = mode==='buy' ? it.p : Math.round(it.s * (S.cls==='alchemist'?1.3:1));
+  if(mode==='buy'){
+    if(S.cls==='farmer' && it.t==='seed') p=Math.max(1,p-1);
+    if(S.cls==='alchemist' && it.t==='use') p=Math.max(1,Math.round(p*0.6));
+    if(S.f.trained && it.t==='use') p=Math.max(1,Math.round(p*0.6));
+  }
+  return p;
+}
+
+function openShop(key){
+  const sh=SHOPS[key];
+  const m=$('modal');
+  m.innerHTML=`<div class="mtitle">${sh.e} ${sh.name}</div>
+    <div class="tabs"><button class="on" data-t="buy">Купить</button>
+    <button data-t="sell">Продать</button></div>
+    <div id="shopBody"></div>`;
+  m.querySelectorAll('.tabs button').forEach(b=>{
+    b.onclick=()=>{
+      SFX.click();
+      m.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); drawShop(key,b.dataset.t);
+    };
+  });
+  drawShop(key,'buy');
+  const c=document.createElement('button'); c.className='btn'; c.textContent='← Назад';
+  c.style.marginTop='10px';
+  c.onclick=openShops; m.appendChild(c);
+  $('overlay').classList.add('on');
+}
+
+function drawShop(key, mode){
+  const body=$('shopBody'); body.innerHTML='';
+  const list = mode==='buy'
+    ? SHOPS[key].items
+    : Object.keys(S.inv).filter(id=>item(id).s>0);
+  if(!list.length){ body.innerHTML='<div style="color:var(--muted);font-size:13.5px">Нечего продавать.</div>'; return; }
+  list.forEach(id=>{
+    const it=item(id);
+    const price = priceOf(id, mode);
+    const row=document.createElement('div'); row.className='shop-row';
+    row.innerHTML=`<span>${it.e}</span><span class="nm">${it.n}</span>
+      <span class="pr">${price} з.</span>`;
+    const b=document.createElement('button');
+    b.textContent = mode==='buy' ? 'Купить' : 'Продать';
+    b.disabled = mode==='buy' ? S.gold<price : !has(id,1);
+    b.onclick=()=>{
+      if(mode==='buy'){ gold(-price); add(id); SFX.buy(); }
+      else { take(id); gold(price); SFX.sell(); }
+      saveAuto(); renderAll(); drawShop(key,mode);
+    };
+    row.appendChild(b); body.appendChild(row);
+  });
+}
+
+/* =========================================================
+   НЕДВИЖИМОСТЬ
+   ========================================================= */
+function openProperty(){
+  const opts=[];
+  if(!S.f.land)
+    opts.push({t:'🏞 Участок земли (3 грядки навсегда)', cost:'100 з', dis:S.gold<100, a:()=>{
+      gold(-100); S.f.land=true; S.ownedLand=true;
+      if(S.soil.length<3) S.soil=Array.from({length:3},()=>({crop:null,planted:0}));
+      log('🏞 Ты купил участок земли! Теперь земля твоя навсегда.','var(--gold)');
+      SFX.win();
+    }});
+  if(!S.f.hut){
+    const price = S.f.wolf ? 35 : 60;
+    opts.push({t:`🏚 Хижина Ольда${S.f.wolf?' (скидка за волколака)':''}`, cost:price+' з',
+      dis:S.gold<price, a:()=>{
+        gold(-price); S.f.hut=true; S.ownedLand=true;
+        if(S.soil.length<3) S.soil=Array.from({length:3},()=>({crop:null,planted:0}));
+        add('key_old'); add('potion_hp',3);
+        log('🏚 Хижина Ольда — твоя! Ключ от сарая у тебя. Внутри: инструменты, карта, 3 зелья.','var(--gold)');
+        SFX.win();
+      }});
+  }
+  if(!S.f.house) opts.push({t:'🏠 Дом в деревне', cost:'300 з', dis:S.gold<300, a:()=>{
+    gold(-300); S.f.house=true; S.maxHp+=5;
+    log('🏠 Дом в деревне! Жизнь налаживается. <b>+5 макс. ❤️</b>','var(--gold)');
+    SFX.win();
+  }});
+  if(!S.f.shop) opts.push({t:'🏪 Лавка (доход +5 з./день)', cost:'500 з', dis:S.gold<500, a:()=>{
+    gold(-500); S.f.shop=true;
+    log('🏪 Своя лавка! Теперь каждый день приносит <b>+5 золота</b>.','var(--gold)');
+    SFX.win();
+  }});
+  opts.push({t:'Закрыть', a:closeModal});
+  dialog('🏞 Недвижимость',
+    `Золото: <b>${S.gold}</b>\nСобственность: ${S.f.hut?'хижина ':''}${S.f.land?'участок ':''}${S.f.house?'дом ':''}${S.f.shop?'лавка':''}${(!S.f.hut&&!S.f.land&&!S.f.house&&!S.f.shop)?'— ничего':''}`,
+    opts);
+}
+
+/* =========================================================
+   ПРИКЛЮЧЕНИЯ
+   ========================================================= */
+function openQuests(){
+  const opts=[];
+  opts.push({t:'🐺 Охота на волколака', a:questWolf, dis:S.f.wolf});
+  opts.push({t:'⛏ Каменоломня (нужен факел)', a:questQuarry, dis:S.f.quarry});
+  opts.push({t:'💧 Родник Мирты', a:questSpring, dis:S.f.spring});
+  opts.push({t:'Закрыть', a:closeModal});
+  dialog('🗺 Приключения','Что ждёт тебя за околицей?',opts,'#8e5cf7');
+}
+
+function questWolf(){
+  if(S.f.wolf){ log('Волколак уже мёртв.','#9a8b74'); return; }
+  if(!has('torch')){
+    dialog('Тёмный лес','Без факела в лес ночью — смерть. Купи факел в лавке «Разное».',[{t:'Понятно',a:closeModal}]);
+    return;
+  }
+  const weapons = ['axe','sickle','sword','dagger','hammer'].filter(w=>has(w));
+  if(!weapons.length){
+    dialog('Тёмный лес','Тяпкой волколака только насмешишь. Нужно настоящее оружие.',[{t:'Понятно',a:closeModal}]);
+    return;
+  }
+  const w = weapons[0];
+  const bonus = (ITEMS[w].dmg||0) + (S.cls==='knight'?2:0) + (has('amulet_old')?2:0) + (has('amulet_wolf')?4:0);
+  const roll = rnd(1,20) + bonus;
+  take('torch');
+  if(roll >= 12){
+    S.f.wolf=true; add('fang'); hp(-rnd(2,5));
+    log(`🐺 Ты идёшь по следам с Торном. Стрела, топор, рык… <b>Волколак мёртв!</b> Ты забрал клык. Торн забрал шкуру.`,'#c0392b');
+    log('📌 Староста сдержит слово: хижина Ольда теперь за <b>35 з.</b>','var(--gold)');
+    SFX.win();
+  } else {
+    hp(-rnd(6,10));
+    log('🐺 Волколак оказался быстрее. Ты еле унёс ноги. <b>−HP</b>. Попробуй ещё — но лучше с оберегом.','#c0392b');
+    SFX.hurt();
+  }
+  renderAll();
+}
+
+function questQuarry(){
+  if(S.f.quarry){ log('В каменоломне ты уже был. Червь спит.','#9a8b74'); return; }
+  if(!has('torch')){
+    dialog('Каменоломня','В глубине темно. Нужен факел.',[{t:'Понятно',a:closeModal}]);
+    return;
+  }
+  take('torch');
+  if(has('amulet_old') || has('amulet_wolf')){
+    S.f.quarry=true;
+    add('silver'); add('rune_hammer'); add('scroll');
+    log('⛏ Каменоломня. Завал. В дыре — <b>каменный червь</b>. Оберег тёплый — червь принял тебя за своего.','#9e9e9e');
+    log('💎 Ты отбил кусок <b>серебряной руды</b>, нашёл <b>каменотёсский молот</b> и <b>пергамент Ольда</b>.','var(--gold)');
+    SFX.win();
+  } else {
+    hp(-5);
+    log('⛏ Каменоломня. Что-то шевелится в темноте. Без оберега ты не рискнул — ушёл. <b>−5 ❤️</b>.','#c0392b');
+    SFX.hurt();
+  }
+  renderAll();
+}
+
+function questSpring(){
+  if(S.f.spring) return;
+  if(!has('rune_hammer') || !has('amulet_wolf')){
+    dialog('Родник','Нужны <b>волчий оберег</b> и <b>каменотёсский молот</b>. Без них к заговорённому камню не подойти.',[{t:'Понятно',a:closeModal}]);
+    return;
+  }
+  S.f.spring=true; S.f.trained=true; gold(30);
+  log('💧 Родник Мирты. Заговорённый камень в русле — <b>молот с рунами</b> расколол его с первого удара. Вода снова живая!','#5c8ef7');
+  log('🔮 Мирта: «Держи 30 золота. И приходи — научу варить зелья». Теперь зелья дешевле.','#b39ddb');
+  SFX.levelup();
+  renderAll();
+}
+
+/* =========================================================
+   ДИАЛОГИ NPC
+   ========================================================= */
+function talk(id){
+  const n = NPCS.find(x=>x.id===id);
+  const A = n.c2;
+
+  if(id==='bran'){
+    dialog(n.name, `${n.line}\n\n«Работа есть всегда. Приходи — заплачу.»`,
+      [{t:'💪 Работать (+8 з., 1⚡)', a:actWork, dis:S.ap<1},
+       {t:'Поговорить', a:()=>log('🧑‍🌾 Бран: «Мужик из тебя выходит. Держись земли — не пропадёшь».','#bcaaa4')},
+       {t:'Уйти', a:closeModal}], A);
+  }
+  else if(id==='thorn'){
+    const opts=[{t:'🐺 Идти на волколака', a:questWolf, dis:S.f.wolf},
+                {t:'Поговорить', a:()=>log('🏹 Торн: «Волколак — не заяц. Тяпкой его не возьмёшь».','#ffb74d')},
+                {t:'Уйти', a:closeModal}];
+    dialog(n.name, `${n.line}\n\n«Шкура — моя. Добыча — пополам. Идёшь?»`, opts, A);
+  }
+  else if(id==='sven'){
+    dialog(n.name, `${n.line}\n\n«За помол беру долей: два снопа из шести — мне. Или продай мне зерно — дам 5 з. за сноп.»`,
+      [{t:'Продать всю пшеницу (по 5 з.)', a:()=>{
+          const c=S.inv.wheat||0;
+          if(!c){ log('Нечего продавать.','#c0392b'); return; }
+          take('wheat',c); gold(c*5);
+          log(`🌾 Свен купил ${c} снопов. <b>+${c*5} з.</b>`,'#ffe082');
+          SFX.sell();
+        }, dis:!S.inv.wheat},
+       {t:'Уйти', a:closeModal}], A);
+  }
+  else if(id==='dag'){
+    dialog(n.name, `${n.line}\n\n«Оружие, броня, починка — всё у меня. С серебром приходи отдельно.»`,
+      [{t:'🏪 Открыть лавки', a:openShops},
+       {t:'Уйти', a:closeModal}], A);
+  }
+  else if(id==='garm'){
+    if(!S.f.wolf && !has('amulet_old')){
+      add('amulet_old');
+      dialog(n.name, `${n.line}\n\n«Идёшь на волколака? Держи оберег Ольда — камень с дыркой. Может, сбережёт».`,
+        [{t:'Взять оберег', a:()=>log('🪨 Получен <b>Оберег Ольда</b>.','#ffd54f')},
+         {t:'Уйти', a:closeModal}], A);
+    } else {
+      dialog(n.name, `${n.line}\n\n«Земля? Хижина? Грамоты? Всё через меня».`,
+        [{t:'🏞 Недвижимость', a:openProperty},
+         {t:'Уйти', a:closeModal}], A);
+    }
+  }
+  else if(id==='mirta'){
+    const opts=[];
+    if(!S.f.metMirta){
+      opts.push({t:'Познакомиться', a:()=>{
+        S.f.metMirta=true;
+        log('🧙‍♀️ Мирта: «Знаю, зачем пришёл. Зверь в тебе уже есть. Осталось дать ему камень».','#b39ddb');
+      }});
+    }
+    if(!has('amulet_wolf')){
+      opts.push({t:'🐺 Сделать волчий оберег (клык + оберег Ольда + 10 з.)',
+        dis:!(has('fang')&&has('amulet_old')&&S.gold>=10), a:()=>{
+          take('fang'); take('amulet_old'); gold(-10); add('amulet_wolf');
+          log('🐺🪨 Мирта сплавила клык и камень. <b>Волчий оберег</b> готов: сила зверя в лесу, звери принимают за своего.','#b39ddb');
+          SFX.levelup();
+        }});
+    }
+    if(!S.f.spring){
+      opts.push({t:'💧 Дело с родником', a:questSpring,
+        dis:!(has('rune_hammer')&&has('amulet_wolf'))});
+    }
+    opts.push({t:'Уйти', a:closeModal});
+    dialog(n.name, `${n.line}\n\n«В лесу носи оберег. В деревне — снимай. Иначе к зиме станет просто камнем».`, opts, A);
+  }
+  else if(id==='worm'){
+    if(!S.f.quarry){
+      dialog(n.name, 'Ты ещё не был в каменоломне. Червь ждёт там, в глубине.',[{t:'Уйти',a:closeModal}], A);
+      return;
+    }
+    dialog(n.name, `${n.line}\n\nЧервь смотрит шестью глазами. Он ждёт хлеба.`,
+      [{t:'🍞 Дать каравай', dis:!has('bread'), a:()=>{
+          take('bread');
+          const g=rnd(2,6); gold(g);
+          log(`🪱 Червь взял хлеб. В благодарность — <b>${g} золота</b> из старого тайника.`,'#9e9e9e');
+          SFX.buy();
+        }},
+       {t:'Уйти', a:closeModal}], A);
+  }
+}
+
+/* =========================================================
+   СТАРТ
+   ========================================================= */
+(function initStart(){
+  // карточки классов
+  const box=$('classList');
+  Object.entries(CLASSES).forEach(([id,c])=>{
+    const d=document.createElement('div');
+    d.className='class-card';
+    d.style.setProperty('--grad', `linear-gradient(135deg,${c.g[0]},${c.g[1]})`);
+    d.style.setProperty('--c2', c.c2);
+    d.innerHTML=`<div class="emoji">${c.emoji}</div>
+      <div class="cname">${c.name}</div>
+      <div class="cdesc">${c.desc}</div>
+      <div class="cbonus">${c.bonus}</div>`;
+    d.onclick=()=>{ SFX.click(); newGame(id); };
+    box.appendChild(d);
+  });
+
+  // предложение продолжить, если есть сохранение
+  if(hasSave()){
+    const slot=$('continueSlot');
+    const save = loadAuto();
+    const cls = save && save.cls && CLASSES[save.cls];
+    slot.innerHTML=`<div class="continue-panel">
+      <p>💾 Найдено сохранение: <b>${cls?cls.emoji+' '+cls.name:'?'}</b>, день <b>${save.day}</b>, 💰 <b>${save.gold}</b> з.</p>
+      <div class="btns">
+        <button class="primary" onclick="continueGame()">▶ Продолжить</button>
+        <button onclick="deleteSave()">🗑 Удалить</button>
+      </div>
+    </div>`;
+  }
+})();
+
+function continueGame(){
+  const s = loadAuto();
+  if(!s){ toast('Сохранение не найдено'); return; }
+  S = s;
+  // восстановление Set-полей, если нужно
+  if(!S.f.spoke) S.f.spoke={};
+  document.getElementById('screen-start').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+  log(`▶ Продолжаем. День <b>${S.day}</b>. Добро пожаловать обратно.`,'var(--gold)');
+  SFX.levelup();
+  renderAll();
+}
+
+function deleteSave(){
+  if(!confirm('Удалить сохранение?')) return;
+  localStorage.removeItem(SAVE_KEY);
+  location.reload();
+}
+
+// горячие клавиши для ПК (не мешает мобилкам)
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeModal();
+});
+</script>
+</body>
+</html>
